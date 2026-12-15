@@ -36,34 +36,6 @@ function categoryOf(post?: SitePost | null) {
   return (typeof content.category === 'string' && content.category) || post?.tags?.[0] || ''
 }
 
-// Stable hash so derived ratings stay consistent between renders.
-function hashStr(value: string) {
-  let h = 0
-  for (let i = 0; i < value.length; i += 1) h = (h * 31 + value.charCodeAt(i)) >>> 0
-  return h
-}
-function ratingOf(post: SitePost) {
-  const content = post?.content && typeof post.content === 'object' ? (post.content as Record<string, unknown>) : {}
-  const real = Number(content.rating)
-  if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
-  const h = hashStr(post.slug || post.id || post.title || 'x')
-  return Math.round((4.2 + (h % 8) / 10) * 10) / 10 // 4.2 – 4.9
-}
-
-function Stars({ rating, className = 'h-3.5 w-3.5' }: { rating: number; className?: string }) {
-  const rounded = Math.round(rating)
-  return (
-    <span className="inline-flex items-center gap-[2px]" aria-label={`${rating} out of 5`}>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <Star
-          key={i}
-          className={`${className} ${i < rounded ? 'fill-[var(--slot4-gold)] text-[var(--slot4-gold)]' : 'fill-transparent text-[var(--slot4-soft-muted-text)]'}`}
-        />
-      ))}
-    </span>
-  )
-}
-
 const container = 'mx-auto w-full max-w-[var(--editable-container)] px-4 sm:px-6 lg:px-8'
 
 function latestPostImages(posts: SitePost[], max = 8) {
@@ -252,8 +224,6 @@ function DiscoveryCard({ post, href }: { post: SitePost; href: string }) {
           {post.title}
         </h3>
         <div className="mt-2 flex items-center gap-2">
-          <Stars rating={ratingOf(post)} />
-          <span className="text-xs font-semibold text-[var(--slot4-muted-text)]">{ratingOf(post).toFixed(1)}</span>
         </div>
         <p className="mt-2 line-clamp-2 flex-1 text-sm leading-6 text-[var(--slot4-soft-muted-text)]">{getExcerpt(post, 110)}</p>
       </div>
